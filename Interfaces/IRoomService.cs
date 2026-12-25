@@ -9,6 +9,4 @@ public interface IRoomService
     Room[] GetAllRooms();
     void UpdateRoom(Room room);
     void DeleteRoom(int id);
-
-    void PrintUser();
 }

@@ -86,44 +86,62 @@ public class RoomService : IRoomService
 
     public void DeleteRoom(int id)
     {
-        throw new NotImplementedException();
+        var room = GetRoomById(id);
+
+        if (room == null)
+        {
+            Console.WriteLine($"Room topilmadi");
+            return;
+        }
+        else 
+        {
+            int removed = _rooms.RemoveAll(r => r.Id == id);
+            Console.WriteLine($"{room.Number} udalit qilindi!");
+        }
     }
 
-    public Room [] GetAllRooms()
+    public Room[] GetAllRooms()
     {
         List<Room> _copyRooms = new();
         foreach (var item in _rooms)
         {
             _copyRooms.Add(CopyRoom(item));
         }
-        return _copyRooms.ToArray(); 
+        return _copyRooms.ToArray();
     }
 
     public void UpdateRoom(Room room)
     {
-        if( room == null)
+        if (room == null)
         {
             Console.WriteLine("Room null bulishi mumkin emas!");
             return;
         }
 
-         if (string.IsNullOrWhiteSpace(room.Number))
+        if (string.IsNullOrWhiteSpace(room.Number))
         {
             Console.WriteLine("Number bush yokida null bulmasligi kerak!");
+            return;
+        }
+
+        if (room.Id <= 0)
+        {
+            Console.WriteLine("Id musbat bulishi kerak!");
             return;
         }
 
         room.Number = room.Number.Trim();
 
         bool existsId = _rooms.Exists(r => r.Id == room.Id);
-        if (existsId)
+        if (!existsId)
         {
-            Console.WriteLine("True: bunaqa idlik room allaqachon mavjud!");
+            Console.WriteLine("True: bunaqa idlik room mavjud emas!");
             return;
         }
 
         bool numberExists = _rooms.Exists(r =>
-           string.Equals(r.Number.Trim(), room.Number.Trim(), StringComparison.OrdinalIgnoreCase));
+            r.Id != room.Id &&
+            string.Equals(r.Number.Trim(), room.Number.Trim(), StringComparison.OrdinalIgnoreCase));
 
         if (numberExists)
         {
@@ -149,18 +167,14 @@ public class RoomService : IRoomService
             return;
         }
 
-        foreach(var r in _rooms)
+        foreach (var r in _rooms)
         {
-            if(r.Id == room.Id)
+            if (r.Id == room.Id)
             {
                 r.Number = room.Number;
-                r.Type = room.Type;    
+                r.Type = room.Type;
                 r.PricePerNight = room.PricePerNight;
                 r.Capacity = room.Capacity;
-            }
-            else
-            {
-                Console.WriteLine($"{room.Id}lik room topilmadi!");
             }
         }
     }
@@ -177,10 +191,5 @@ public class RoomService : IRoomService
         };
 
         return newRoom;
-    }
-
-    public void PrintUser()
-    {
-        throw new NotImplementedException();
     }
 }
